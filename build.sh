@@ -7,10 +7,16 @@ APP="CohhVOD.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-swiftc -O -swift-version 5 \
-  -target "$(uname -m)-apple-macos12.0" \
-  main.swift -o "$APP/Contents/MacOS/CohhVOD" \
-  -framework Cocoa -framework WebKit
+# Universal binary so the same .app runs on Apple Silicon and Intel Macs
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+for ARCH in arm64 x86_64; do
+  swiftc -O -swift-version 5 \
+    -target "$ARCH-apple-macos12.0" \
+    main.swift -o "$TMP/CohhVOD-$ARCH" \
+    -framework Cocoa -framework WebKit
+done
+lipo -create "$TMP/CohhVOD-arm64" "$TMP/CohhVOD-x86_64" -output "$APP/Contents/MacOS/CohhVOD"
 
 cp layout.js "$APP/Contents/Resources/layout.js"
 [ -f AppIcon.icns ] || swift icon.swift

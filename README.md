@@ -4,7 +4,20 @@ A tiny native macOS app that wraps [vodchat.cohhilition.com](https://vodchat.coh
 
 Unofficial fan project, not affiliated with the site or its creators.
 
-## Build
+## Download
+
+**[⬇ Download CohhVOD.zip](https://github.com/gabrielboley/cohhvod/releases/latest/download/CohhVOD.zip)** (macOS 12+, Apple Silicon and Intel)
+
+Unzip it and drag `CohhVOD.app` to your Applications folder.
+
+The app isn't notarized by Apple, so macOS blocks it the first time you open it:
+
+- **macOS 14 and earlier:** right-click the app, choose **Open**, then click **Open** again.
+- **macOS 15 and later:** try to open it once, then go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+
+You only need to do this once. If you'd rather not trust a prebuilt binary, build it yourself (below).
+
+## Build from source
 
 Needs only the Xcode Command Line Tools (`xcode-select --install`), macOS 12+.
 
