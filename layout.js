@@ -142,15 +142,45 @@ html.cv-theme #cv-continue h4 { margin: 0 !important; padding: 0; }
   color: #A1A1AA; font: 500 13px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
 #cv-continue .cv-clear:hover { color: #FAFAFA; background: #141414; }
 #cv-continue .cv-hrow { display: flex; gap: 16px; overflow-x: auto; padding: 4px 4px 10px; margin: -4px; }
-#cv-continue a.cv-hcard { flex: 0 0 280px; display: flex; flex-direction: column; gap: 6px; color: #E4E4E7; text-decoration: none !important; }
+#cv-continue .cv-hcard { flex: 0 0 280px; position: relative; }
+#cv-continue a.cv-hlink { display: flex; flex-direction: column; gap: 6px; color: #E4E4E7; text-decoration: none !important; }
 #cv-continue .cv-hthumb { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #18181B; transition: box-shadow .15s; }
 #cv-continue .cv-hthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#cv-continue a.cv-hcard:hover .cv-hthumb { box-shadow: 0 0 0 2px #000, 0 0 0 4px #A1A1AA; }
-#cv-continue .cv-hbar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.22); }
-#cv-continue .cv-hbar > i { display: block; height: 100%; background: #FAFAFA; }
+#cv-continue a.cv-hlink:hover .cv-hthumb, #cv-continue a.cv-hlink:focus-visible .cv-hthumb { box-shadow: 0 0 0 2px #000, 0 0 0 4px #A1A1AA; }
+#cv-continue a.cv-hlink:focus-visible { outline: none; }
+#cv-continue .cv-hbar, #cv-gmenu .cv-hbar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.22); }
+#cv-continue .cv-hbar > i, #cv-gmenu .cv-hbar > i { display: block; height: 100%; background: #FAFAFA; }
 #cv-continue .cv-htitle { margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.35;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #cv-continue .cv-hmeta { font-size: 12px; color: #A1A1AA; }
+#cv-continue .cv-gprog { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12px; color: #71717A; }
+#cv-continue .cv-gbar { flex: 1 1 auto; height: 3px; border-radius: 2px; background: #27272A; overflow: hidden; }
+#cv-continue .cv-gbar > i { display: block; height: 100%; background: #71717A; }
+#cv-continue .cv-hide { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 6px; padding: 0; cursor: pointer; background: rgba(0,0,0,.7); color: #E4E4E7; opacity: 0; transition: opacity .15s; }
+#cv-continue .cv-hcard:hover .cv-hide, #cv-continue .cv-hide:focus-visible { opacity: 1; }
+#cv-continue .cv-hide:hover { background: #000; color: #FFF; }
+
+#cv-gmenu { position: absolute; left: 10px; right: 10px; z-index: 5; max-height: 70vh; overflow-y: auto; box-sizing: border-box; padding: 6px;
+  background: #141414; border: 1px solid #262626; border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.6);
+  font: 14px -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif; color: #E4E4E7; }
+#cv-gmenu[hidden] { display: none; }
+#cv-gmenu .cv-gm-head { padding: 6px 10px 8px; font-size: 12px; font-weight: 600; color: #71717A; }
+#cv-gmenu a { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; color: #E4E4E7; text-decoration: none !important; }
+#cv-gmenu a:hover, #cv-gmenu a:focus-visible { background: #1F1F1F; outline: none; }
+#cv-gmenu a.cv-here { background: #1A1A1A; }
+#cv-gmenu .cv-gm-thumb { position: relative; flex: none; width: 88px; aspect-ratio: 16 / 9; border-radius: 5px; overflow: hidden; background: #27272A; }
+#cv-gmenu .cv-gm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#cv-gmenu .cv-hbar { height: 3px; }
+#cv-gmenu .cv-gm-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#cv-gmenu .cv-gm-name { font-weight: 600; color: #FAFAFA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cv-gmenu .cv-gm-line { font-size: 12px; color: #A1A1AA; }
+#cv-gmenu .cv-gm-now { font-size: 12px; font-weight: 400; color: #71717A; }
+#cv-gmenu .cv-gm-empty { margin: 0; padding: 2px 10px 10px; font-size: 13px; line-height: 1.45; color: #A1A1AA; }
+#cv-gmenu a.cv-gm-all { margin-top: 6px; border-top: 1px solid #262626; border-radius: 0 0 8px 8px; padding-top: 12px; color: #A1A1AA; font-weight: 600; }
+#cv-gmenu a.cv-gm-all svg { width: 16px; height: 16px; fill: currentColor; }
+#cv-games .cv-chev { width: 12px !important; height: 12px !important; margin-left: -2px; transition: transform .15s; }
+#cv-games[aria-expanded="true"] .cv-chev { transform: rotate(180deg); }
 
 #cv-strip { display: none; }
 html.cv-on.cv-strip #cv-strip {
@@ -385,6 +415,7 @@ html.cv-on.cv-strip #cv-strip {
     if (!id) return;
     if (watch.id !== id) {                         // new page or a pushState video switch
       watch.id = id; watch.started = false;
+      closeMenu(false);
       remember(id, { title: pageTitle() });
     }
     if (!p) return;
@@ -396,75 +427,306 @@ html.cv-on.cv-strip #cv-strip {
     }
     let st, t, d;
     try { st = p.getPlayerState(); t = p.getCurrentTime(); d = p.getDuration(); } catch (e) { return; }
-    if (st === ENDED && d) { remember(id, { title: pageTitle(), t: Math.floor(d), d: Math.floor(d) }); return; }
+    if (st === ENDED && d) {
+      remember(id, { title: pageTitle(), t: Math.floor(d), d: Math.floor(d) });
+      rememberGame(id, Math.floor(d), Math.floor(d));
+      return;
+    }
     if (st !== PLAYING) return;
     if (!watch.started) {
       watch.started = true;
       watch.ccGuardUntil = Date.now() + 8000;
       captionsOff(p);
       setTimeout(() => captionsOff(p), 1500);      // the captions module can load just after playback starts
-      const prev = loadHistory().find((e) => e.id === id);
+      const prev = loadHistory().find((e) => e.id === id) || games().find((g) => g.id === id);
       if (prev && prev.t > 30 && (!d || prev.t < d - 60) && t < 10) { p.seekTo(prev.t, true); return; }
     }
     remember(id, { title: pageTitle(), t: Math.floor(t), d: Math.floor(d || 0) });
+    rememberGame(id, Math.floor(t), Math.floor(d || 0));
   }
 
-  // "Continue watching" row at the top of the game catalog (VodChat's home page).
+  // ---------- per-game progress ----------
+  // One record per playlist (game): the part you're on and where you stopped. Kept apart from cv-history,
+  // so watching one game never pushes another out. Each playlist's part order is cached under cv-pl-<id>.
+  const GKEY = 'cv-games', GMAX = 30, PLKEY = 'cv-pl-', PL_TTL = 6 * 3600 * 1000, PL_RETRY = 60 * 1000;
+  const plTried = {};
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function thumbImg(id) {
+    const img = el('img');
+    img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+    img.alt = '';
+    img.loading = 'lazy';
+    return img;
+  }
+  function progressBar(cls, pct) {
+    const bar = el('div', cls), fill = el('i');
+    fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    bar.appendChild(fill);
+    return bar;
+  }
+  function titleGame(title) { return (title || '').split('|').map((s) => s.trim()).filter(Boolean)[0] || ''; }
+  function partOf(title) { const m = (title || '').match(/Part\s*(\d+)/i); return m ? 'Part ' + m[1] : ''; }
+  function playlistId() {
+    const a = document.querySelector('a[href*="/playlist/"]');
+    const m = a && (a.getAttribute('href') || '').match(/\/playlist\/([A-Za-z0-9_-]+)/);
+    return m ? m[1] : null;
+  }
+
+  function loadGames() {
+    try { const g = JSON.parse(localStorage.getItem(GKEY) || 'null'); return Array.isArray(g) ? g : null; } catch (e) { return null; }
+  }
+  function saveGames(g) {
+    for (const old of g.slice(GMAX)) if (old.pl) try { localStorage.removeItem(PLKEY + old.pl); } catch (e) {}
+    try { localStorage.setItem(GKEY, JSON.stringify(g.slice(0, GMAX))); } catch (e) {}
+  }
+  function games() { return loadGames() || migrateGames(); }
+
+  // First run after the update: one record per game from the old per-video history. Those records have
+  // no playlist id yet; the next time you play that game, it is filled in.
+  function migrateGames() {
+    const seen = new Set(), g = [];
+    for (const e of loadHistory()) {
+      if (!e.title || !(e.t > 30)) continue;
+      const tname = titleGame(e.title);
+      if (!tname || seen.has(tname)) continue;
+      seen.add(tname);
+      g.push({ pl: null, name: tname, tname, id: e.id, part: partOf(e.title), t: e.t, d: e.d || 0, at: e.at || 0 });
+    }
+    saveGames(g);
+    return g;
+  }
+
+  function findGame(g, pl, tname) {
+    let i = pl ? g.findIndex((x) => x.pl === pl) : -1;
+    if (i < 0) i = g.findIndex((x) => x.tname === tname && (!x.pl || !pl));
+    return i;
+  }
+
+  // Called while a video plays: this part becomes the game's place.
+  function rememberGame(id, t, d) {
+    const title = pageTitle(), tname = titleGame(title), pl = playlistId();
+    if (!tname) return;
+    const g = games();
+    const i = findGame(g, pl, tname);
+    const rec = i >= 0 ? g.splice(i, 1)[0] : { name: tname };
+    Object.assign(rec, { pl: pl || rec.pl || null, tname, id, part: partOf(title), t, d, at: Date.now(), hidden: false });
+    g.unshift(rec);
+    saveGames(g);
+    if (rec.pl) loadParts(rec.pl, id);
+  }
+
+  function hideGame(rec) {
+    const g = games();
+    const i = findGame(g, rec.pl, rec.tname);
+    if (i >= 0) { g[i].hidden = true; saveGames(g); }
+  }
+
+  function clearAll() {
+    saveHistory([]);
+    saveGames([]);
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(PLKEY)) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+  }
+
+  function plCache(pl) {
+    try { const c = JSON.parse(localStorage.getItem(PLKEY + pl) || 'null'); return c && Array.isArray(c.parts) ? c : null; } catch (e) { return null; }
+  }
+
+  // Reads the playlist page for the full part order (a video page only links the parts around it).
+  // Refetches when the cache is old or doesn't list the part being watched, at most once a minute.
+  function loadParts(pl, id) {
+    const c = plCache(pl);
+    const fresh = c && Date.now() - c.at < PL_TTL && (!id || c.parts.some((p) => p[0] === id));
+    if (fresh || Date.now() - (plTried[pl] || 0) < PL_RETRY) return Promise.resolve(c);
+    plTried[pl] = Date.now();
+    return fetch('/playlist/' + pl, { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+      .then((html) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const seen = new Map();
+        for (const a of doc.querySelectorAll('a[href*="/video/"]')) {
+          const m = (a.getAttribute('href') || '').match(/\/video\/([A-Za-z0-9_-]{11})/);
+          const img = a.querySelector('img');
+          if (!m || !img || seen.has(m[1])) continue;
+          seen.set(m[1], partOf(img.getAttribute('title') || img.getAttribute('alt') || ''));
+        }
+        if (!seen.size) return c;
+        const name = doc.title.split(' | VodChat')[0].replace(/^CohhCarnage Plays\s+/i, '').trim();
+        const next = { name, parts: [...seen], at: Date.now() };
+        try { localStorage.setItem(PLKEY + pl, JSON.stringify(next)); } catch (e) {}
+        return next;
+      })
+      .catch(() => c);
+  }
+
+  // What a game's card and menu row show: which video to open, and a line about it.
+  function gameView(rec) {
+    const c = rec.pl ? plCache(rec.pl) : null;
+    const parts = c ? c.parts : [];
+    const idx = parts.findIndex((p) => p[0] === rec.id);
+    const finished = rec.d > 0 && (rec.t >= rec.d * 0.97 || rec.d - rec.t < 60);
+    const v = { name: (c && c.name) || rec.name, id: rec.id, pct: 0, total: idx >= 0 ? parts.length : 0, pos: idx + 1, caughtUp: false };
+    if (finished) {
+      const nx = idx >= 0 ? parts[idx + 1] : null;
+      if (nx) { v.id = nx[0]; v.line = 'Up next: ' + (nx[1] || 'next part'); }
+      else if (idx >= 0) { v.caughtUp = true; v.line = 'Caught up' + (rec.part ? ' · watched ' + rec.part : ''); }
+      else v.line = 'Watched' + (rec.part ? ' ' + rec.part : '');
+      v.done = idx + 1;
+    } else {
+      v.pct = rec.d ? Math.round(rec.t / rec.d * 100) : 0;
+      v.line = (rec.part ? rec.part + ' · ' : '') + (rec.d ? fmt(rec.d - rec.t) + ' left' : 'Resume at ' + fmt(rec.t));
+      v.done = idx + (rec.d ? rec.t / rec.d : 0);
+    }
+    v.href = v.caughtUp && rec.pl ? '/playlist/' + rec.pl : '/video/' + v.id;
+    return v;
+  }
+
+  // ---------- "Continue watching": one card per game, at the top of the catalog (VodChat's home page) ----------
   function renderContinue() {
     const main = document.getElementById('main');
     if (document.body.id !== 'home' || !main || document.getElementById('cv-continue')) return;
-    const items = loadHistory().filter((e) => e.title).slice(0, 12);
-    if (!items.length) return;
+    const list = games().filter((g) => !g.hidden).slice(0, 12);
+    if (!list.length) return;
 
-    const sec = document.createElement('section');
+    const sec = el('section');
     sec.id = 'cv-continue';
     sec.setAttribute('aria-label', 'Continue watching');
-    const head = document.createElement('div');
-    head.className = 'cv-chead';
-    const h = document.createElement('h4');
-    h.textContent = 'Continue watching';
-    const clear = document.createElement('button');
+    const head = el('div', 'cv-chead');
+    const clear = el('button', 'cv-clear', 'Clear history');
     clear.type = 'button';
-    clear.className = 'cv-clear';
-    clear.textContent = 'Clear history';
-    clear.addEventListener('click', () => { saveHistory([]); sec.remove(); });
-    head.append(h, clear);
+    clear.addEventListener('click', () => { clearAll(); sec.remove(); });
+    head.append(el('h4', null, 'Continue watching'), clear);
 
-    const list = document.createElement('div');
-    list.className = 'cv-hrow';
-    for (const e of items) {
-      const a = document.createElement('a');
-      a.className = 'cv-hcard';
-      a.href = '/video/' + e.id;
-      a.title = e.title;
-      const thumb = document.createElement('div');
-      thumb.className = 'cv-hthumb';
-      const img = document.createElement('img');
-      img.src = 'https://i.ytimg.com/vi/' + e.id + '/mqdefault.jpg';
-      img.alt = '';
-      img.loading = 'lazy';
-      thumb.appendChild(img);
-      const pct = e.d ? Math.min(100, Math.round((e.t || 0) / e.d * 100)) : 0;
-      if (pct > 0) {
-        const bar = document.createElement('div');
-        bar.className = 'cv-hbar';
-        const fill = document.createElement('i');
-        fill.style.width = pct + '%';
-        bar.appendChild(fill);
-        thumb.appendChild(bar);
-      }
-      const title = document.createElement('span');
-      title.className = 'cv-htitle';
-      title.textContent = e.title;
-      const meta = document.createElement('span');
-      meta.className = 'cv-hmeta';
-      meta.textContent = pct >= 97 ? 'Watched' : e.t > 30 ? 'Resume at ' + fmt(e.t) + (e.d ? ' of ' + fmt(e.d) : '') : 'Not started';
-      a.append(thumb, title, meta);
-      list.appendChild(a);
-    }
-    sec.append(head, list);
+    const row = el('div', 'cv-hrow');
+    for (const rec of list) row.appendChild(gameCard(rec, sec, row));
+    sec.append(head, row);
     main.insertBefore(sec, main.querySelector('.row'));
+    refreshParts(list, sec);
   }
+
+  function gameCard(rec, sec, row) {
+    const v = gameView(rec);
+    const card = el('div', 'cv-hcard');
+    const a = el('a', 'cv-hlink');
+    a.href = v.href;
+    a.title = v.name;
+    const thumb = el('div', 'cv-hthumb');
+    thumb.appendChild(thumbImg(v.id));
+    if (v.pct > 0) thumb.appendChild(progressBar('cv-hbar', v.pct));
+    a.append(thumb, el('span', 'cv-htitle', v.name), el('span', 'cv-hmeta', v.line));
+    if (v.total) {
+      const prog = el('div', 'cv-gprog');
+      prog.append(progressBar('cv-gbar', v.done / v.total * 100), el('span', null, v.pos + ' of ' + v.total));
+      a.appendChild(prog);
+    }
+    const x = el('button', 'cv-hide');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Remove ' + v.name + ' from Continue watching');
+    x.title = 'Remove from Continue watching';
+    x.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    x.addEventListener('click', () => {
+      hideGame(rec);
+      card.remove();
+      if (!row.children.length) sec.remove();
+    });
+    card.append(a, x);
+    return card;
+  }
+
+  // Fills in part order for games that lack it, and rechecks caught-up games for new episodes;
+  // redraws the row once if anything changed.
+  function refreshParts(list, sec) {
+    const jobs = list.filter((g) => g.pl).map((g) => {
+      const before = plCache(g.pl);
+      return loadParts(g.pl, g.id).then((after) => !!after && (!before || after.parts.length !== before.parts.length));
+    });
+    Promise.all(jobs).then((changed) => {
+      if (!changed.some(Boolean) || !document.contains(sec)) return;
+      sec.remove();
+      renderContinue();
+    });
+  }
+
+  // ---------- Games tab: jump between your games from the player ----------
+  const GRID_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">' +
+    '<path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/></svg>';
+  const menu = el('div');
+  menu.id = 'cv-gmenu';
+  menu.hidden = true;
+  menu.setAttribute('aria-label', 'Your games');
+
+  function menuOpen() { return !menu.hidden && document.contains(menu); }
+
+  function openMenu() {
+    const btn = document.getElementById('cv-games'), side = state.side, bar = document.getElementById('video_section_buttons');
+    if (!btn || !side || !bar) { location.href = '/'; return; }
+    const pl = playlistId(), tname = titleGame(pageTitle());
+    menu.textContent = '';
+    menu.appendChild(el('div', 'cv-gm-head', 'Your games'));
+    const list = games().filter((g) => !g.hidden).slice(0, 8);
+    const hereAt = findGame(list, pl, tname);
+    list.forEach((rec, idx) => {
+      const v = gameView(rec);
+      const here = idx === hereAt;
+      const a = el('a', here ? 'cv-here' : '');
+      a.href = v.href;
+      a.title = v.name;
+      if (here) {
+        a.setAttribute('aria-current', 'page');
+        a.addEventListener('click', (e) => { e.preventDefault(); closeMenu(true); });
+      }
+      const thumb = el('div', 'cv-gm-thumb');
+      thumb.appendChild(thumbImg(v.id));
+      if (v.pct > 0) thumb.appendChild(progressBar('cv-hbar', v.pct));
+      const text = el('div', 'cv-gm-text');
+      const name = el('span', 'cv-gm-name', v.name);
+      if (here) name.append(' ', el('span', 'cv-gm-now', '· watching'));
+      text.append(name, el('span', 'cv-gm-line', v.line));
+      a.append(thumb, text);
+      menu.appendChild(a);
+    });
+    if (!list.length) menu.appendChild(el('p', 'cv-gm-empty', 'Games you watch show up here, so you can switch between them and pick up where you left off.'));
+    const all = el('a', 'cv-gm-all');
+    all.href = '/';
+    all.innerHTML = GRID_SVG + ' Browse all games';
+    menu.appendChild(all);
+
+    side.appendChild(menu);
+    menu.style.top = (bar.getBoundingClientRect().bottom - side.getBoundingClientRect().top + 6) + 'px';
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    const first = menu.querySelector('a:not(.cv-here)') || all;
+    first.focus({ preventScroll: true });
+  }
+
+  function closeMenu(refocus) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    const btn = document.getElementById('cv-games');
+    if (btn) {
+      btn.setAttribute('aria-expanded', 'false');
+      if (refocus) btn.focus({ preventScroll: true });
+    }
+  }
+
+  document.addEventListener('mousedown', (e) => {
+    if (!menuOpen()) return;
+    const btn = document.getElementById('cv-games');
+    if (!menu.contains(e.target) && !(btn && btn.contains(e.target))) closeMenu(false);
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuOpen()) { e.preventDefault(); closeMenu(true); }
+  }, true);
 
   // ---------- main loop ----------
   function apply() {
@@ -475,7 +737,7 @@ html.cv-on.cv-strip #cv-strip {
     scrollToCurrent();
   }
 
-  // Extra tab beside Chat / Info / Game that opens VodChat's game catalog (the home page).
+  // Extra tab beside Chat / Info / Game: opens the "Your games" menu (the catalog is its last item).
   // A plain link with no `target` attribute, so VodChat's own tab-switching click handler ignores it.
   function addGamesButton() {
     const bar = document.getElementById('video_section_buttons');
@@ -483,9 +745,17 @@ html.cv-on.cv-strip #cv-strip {
     const a = document.createElement('a');
     a.id = 'cv-games';
     a.href = '/';
-    a.title = 'Browse the game catalog';
-    a.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">' +
-      '<path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/></svg> Games';
+    a.title = 'Switch games';
+    a.setAttribute('aria-haspopup', 'true');
+    a.setAttribute('aria-expanded', 'false');
+    a.setAttribute('aria-controls', 'cv-gmenu');
+    a.innerHTML = GRID_SVG + ' Games <svg class="cv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (menuOpen()) closeMenu(false); else openMenu();
+    });
     bar.appendChild(a);
   }
 
