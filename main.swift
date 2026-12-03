@@ -22,6 +22,14 @@ func hostMatches(_ url: URL?, _ domains: [String]) -> Bool {
     return domains.contains { host == $0 || host.hasSuffix("." + $0) }
 }
 
+/// A Twitch sign-in page, as opposed to the rest of twitch.tv (channel pages opened from the live player).
+func isTwitchLogin(_ url: URL?) -> Bool {
+    guard let url = url, hostMatches(url, loginDomains) else { return false }
+    if hostMatches(url, ["id.twitch.tv", "passport.twitch.tv"]) { return true }
+    let path = url.path.lowercased()
+    return ["/login", "/signup", "/passport", "/oauth2"].contains { path.hasPrefix($0) }
+}
+
 /// Accepts a raw 11-char ID, any youtube.com / youtu.be link, or a vodchat link.
 func videoID(from input: String) -> String? {
     let idPattern = "^[A-Za-z0-9_-]{11}$"
@@ -48,6 +56,10 @@ func videoID(from input: String) -> String? {
 
 /// Theater layout engine (layout.js, copied into Resources by build.sh).
 let layoutJS: String = Bundle.main.url(forResource: "layout", withExtension: "js")
+    .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+
+/// YouTube live chat bridge (ytchat.js): runs in the hidden youtube.com/live_chat frame of the live view.
+let ytChatJS: String = Bundle.main.url(forResource: "ytchat", withExtension: "js")
     .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
 
 func loadCustomCSS() -> String {
@@ -430,6 +442,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         if !layoutJS.isEmpty {
             ucc.addUserScript(WKUserScript(source: layoutJS, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         }
+        if !ytChatJS.isEmpty {
+            ucc.addUserScript(WKUserScript(source: ytChatJS, injectionTime: .atDocumentEnd, forMainFrameOnly: false))
+        }
         ucc.addUserScript(WKUserScript(source: cssInjectionJS(loadCustomCSS()),
                                        injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         ucc.addUserScript(WKUserScript(source: twitchLoginJS, injectionTime: .atDocumentEnd,
@@ -502,7 +517,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let url = action.request.url
         let s = url?.absoluteString ?? ""
 
-        if s.isEmpty || s == "about:blank" || hostMatches(url, loginDomains) {
+        if s.isEmpty || s == "about:blank" || isTwitchLogin(url) {
             // Login-style popup: keep it in-app so cookies are shared with the main window
             let popup = WKWebView(frame: .zero, configuration: configuration)
             popup.customUserAgent = safariUA

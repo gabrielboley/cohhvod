@@ -13,7 +13,10 @@
     stripHeight: 236,
     accent: '#E4E4E7',
     playerSelector: '',
-    chatSelector: ''
+    chatSelector: '',
+    liveChannel: 'cohhcarnage',     // Twitch channel behind the Live tab
+    liveName: 'CohhCarnage',
+    ytChannel: 'UCp9TXGvv2-7JVVdyKEi0A6A'   // his YouTube channel: the live view plays from there when he's live on it (sharper video)
   }, window.__cvConfig || {});
 
   const root = document.documentElement;
@@ -54,17 +57,19 @@ html.cv-on [data-cv-chat], html.cv-on [data-cv-chat] * {
 }
 
 html.cv-on #video_section_buttons { display: flex !important; flex: none !important; border-bottom: 1px solid #1C1C1C !important; }
-html.cv-on #video_section_buttons > div, #cv-games {
+html.cv-on #video_section_buttons > div, #cv-games, #cv-live-tab {
   flex: 1 1 0 !important; width: auto !important; display: flex !important; align-items: center; justify-content: center; gap: 8px;
   padding: 14px 8px 12px !important; background: transparent !important; filter: none !important;
   border: 0 !important; border-bottom: 2px solid transparent !important;
   color: #A1A1AA !important; font: 600 15px -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif !important;
 }
-html.cv-on #video_section_buttons > div:hover, #cv-games:hover { color: #FAFAFA !important; background: #141414 !important; }
+html.cv-on #video_section_buttons > div:hover, #cv-games:hover, #cv-live-tab:hover { color: #FAFAFA !important; background: #141414 !important; }
 html.cv-on #video_section_buttons > div.active { color: #FAFAFA !important; border-bottom-color: var(--cv-accent) !important; }
 html.cv-on #video_section_buttons svg { color: inherit !important; fill: currentColor !important; width: 18px; height: 18px; }
 #cv-games { text-decoration: none !important; box-sizing: border-box; }
 html:not(.cv-on) #cv-games { display: none !important; }
+#cv-live-tab { text-decoration: none !important; box-sizing: border-box; }
+html:not(.cv-on) #cv-live-tab, #cv-live-tab[hidden] { display: none !important; }
 html.cv-theme .simplebar-scrollbar::before { background-color: #52525B !important; }
 html.cv-on #messages_loggedout { background: #141414 !important; border: 1px solid #262626; }
 
@@ -181,6 +186,72 @@ html.cv-theme #cv-continue h4 { margin: 0 !important; padding: 0; }
 #cv-gmenu a.cv-gm-all svg { width: 16px; height: 16px; fill: currentColor; }
 #cv-games .cv-chev { width: 12px !important; height: 12px !important; margin-left: -2px; transition: transform .15s; }
 #cv-games[aria-expanded="true"] .cv-chev { transform: rotate(180deg); }
+
+.cv-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #EB0400; animation: cv-pulse 2s infinite; }
+@keyframes cv-pulse { 0% { box-shadow: 0 0 0 0 rgba(235,4,0,.55); } 70%, 100% { box-shadow: 0 0 0 6px rgba(235,4,0,0); } }
+@media (prefers-reduced-motion: reduce) { .cv-dot { animation: none; } }
+
+/* Live view: the Twitch stream on the left, live chat drawn like VodChat's on the right */
+html.cv-live-open, html.cv-live-open body { overflow: hidden !important; }
+#cv-live { position: fixed; inset: 0; z-index: 2147483100; background: #000; color: #E4E4E7;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif; }
+#cv-live[hidden] { display: none; }
+#cv-live .cv-lv-video { position: absolute; left: 0; top: var(--cv-top); width: var(--cv-video-w); height: var(--cv-video-h); background: #000; }
+#cv-live iframe { display: block; width: 100%; height: 100%; border: 0; }
+#cv-live .cv-lv-side { position: absolute; right: 0; top: 0; bottom: 0; width: var(--cv-side-w); box-sizing: border-box;
+  display: flex; flex-direction: column; background: #0A0A0A; border-left: 1px solid #1C1C1C; }
+#cv-live .cv-lv-head { flex: none; display: flex; align-items: center; gap: 8px; padding-right: 10px; border-bottom: 1px solid #1C1C1C; }
+#cv-live .cv-lv-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#cv-live .cv-lv-title { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px;
+  border-bottom: 2px solid var(--cv-accent); margin-bottom: -1px; font: 600 15px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; color: #FAFAFA;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cv-live .cv-lv-back { flex: none; display: flex; align-items: center; gap: 6px; background: none; border: 0; border-radius: 6px; padding: 7px 10px;
+  cursor: pointer; color: #A1A1AA; font: 500 13px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+#cv-live .cv-lv-back:hover, #cv-live .cv-lv-back:focus-visible { color: #FAFAFA; background: #141414; outline: none; }
+#cv-live .cv-lv-back svg { width: 16px; height: 16px; }
+#cv-live .cv-lv-msgs { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 0 10px; user-select: text; }
+#cv-live .cv-lv-msgs .message { padding: .25rem 1rem; overflow-wrap: anywhere; font-size: var(--cv-chat-size); line-height: 1.45; }
+#cv-live .cv-lv-msgs .message * { font-size: inherit; }
+#cv-live .cv-lv-msgs .message img { height: calc(var(--cv-chat-size) * 1.55); vertical-align: middle; }
+#cv-live .cv-lv-msgs .cv-lv-note { color: #71717A; font-size: 14px; }
+#cv-live .cv-lv-msgs .cv-me { font-style: italic; }
+#cv-live .cv-lv-more { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); border: 1px solid #2E2E33; border-radius: 999px;
+  padding: 8px 14px; background: #18181B; color: #FAFAFA; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  font: 600 13px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+#cv-live .cv-lv-more:hover { background: #232327; }
+#cv-live .cv-lv-more[hidden] { display: none; }
+#cv-live .cv-lv-bar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 9px 16px; border-bottom: 1px solid #1C1C1C; font-size: 13px; color: #A1A1AA; }
+#cv-live .cv-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: #141414; border: 1px solid #232327; }
+#cv-live .cv-seg button { border: 0; background: none; color: #A1A1AA; font: inherit; padding: 4px 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+#cv-live .cv-seg button:hover { color: #FAFAFA; }
+#cv-live .cv-seg button[aria-pressed="true"] { background: #27272A; color: #FAFAFA; }
+#cv-live .cv-seg button:focus-visible, #cv-live .cv-lv-ytc input:focus-visible { outline: 2px solid #A1A1AA; outline-offset: 1px; }
+#cv-live .cv-lv-ytc { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+#cv-live .cv-lv-ytc[hidden] { display: none; }
+#cv-live .cv-lv-ytc input { margin: 0; accent-color: #FF0033; width: 14px; height: 14px; }
+#cv-live .cv-lv-status { flex: none; padding: 7px 16px; font-size: 12px; color: #71717A; border-bottom: 1px solid #1C1C1C; }
+#cv-live .cv-lv-status:empty { display: none; }
+#cv-live .cv-src { display: none; width: 1.05em; height: 1.05em; margin-right: .4em; vertical-align: -.15em; }
+#cv-live .cv-src svg { width: 100%; height: 100%; display: block; }
+#cv-live .cv-seg .cv-src { display: inline-block; margin: 0; }
+#cv-live.cv-merged .cv-lv-msgs .cv-src { display: inline-block; }
+#cv-live .cv-lv-msgs .message .cv-src svg { height: 100%; }
+#cv-live .cv-yt-amt { display: inline-block; margin-right: .45em; padding: 0 .4em; border-radius: 4px; background: #FF0033; color: #fff; font-weight: 600; font-size: .85em; }
+#cv-live .cv-yt-member .cv-yt-amt { background: #2BA640; }
+/* YouTube's own chat page, read by ytchat.js: kept in view (so it isn't throttled) but invisible and click-through */
+#cv-live .cv-lv-ytchat { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+
+/* Home page: a banner while the channel is live */
+#cv-livenow { margin: 0 0 28px; }
+#cv-livenow a { display: flex; align-items: center; gap: 20px; max-width: 720px; padding: 12px; border-radius: 12px; box-sizing: border-box;
+  background: #0F0F0F; border: 1px solid #1C1C1C; color: #E4E4E7; text-decoration: none !important; }
+#cv-livenow a:hover, #cv-livenow a:focus-visible { border-color: #3F3F46; outline: none; }
+#cv-livenow .cv-ln-thumb { position: relative; flex: none; width: 240px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #18181B; }
+#cv-livenow .cv-ln-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#cv-livenow .cv-ln-badge { position: absolute; top: 8px; left: 8px; padding: 2px 6px; border-radius: 4px; background: #EB0400; color: #FFF;
+  font: 700 11px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; letter-spacing: .06em; }
+#cv-livenow .cv-ln-name { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: #FAFAFA; }
+#cv-livenow .cv-ln-line { margin-top: 4px; font-size: 14px; color: #A1A1AA; }
 
 #cv-strip { display: none; }
 html.cv-on.cv-strip #cv-strip {
@@ -748,6 +819,534 @@ html.cv-on.cv-strip #cv-strip {
     if (e.key === 'Escape' && menuOpen()) { e.preventDefault(); closeMenu(true); }
   }, true);
 
+  // ---------- Live: watch the Twitch stream, with live chat drawn the way VodChat draws its replay ----------
+  const LKEY = 'cv-live-status', DOT = '<span class="cv-dot" aria-hidden="true"></span>';
+  const BACK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  const NAME_COLORS = ['#FF0000', '#0000FF', '#008000', '#B22222', '#FF7F50', '#9ACD32', '#FF4500', '#2E8B57',
+    '#DAA520', '#D2691E', '#5F9EA0', '#1E90FF', '#FF69B4', '#8A2BE2', '#00FF7F'];   // Twitch's colors for names with none set
+  const TWITCH_ICON = '<span class="cv-src" role="img" aria-label="Twitch" title="Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#9146FF" d="M4.3 2 3 5.4v14.1h4.6V22h2.6l2.5-2.5h3.8L21.6 14V2H4.3zm15.5 11.1-2.9 2.9h-4.6l-2.5 2.5V16H6V3.8h13.8v9.3zM17 6.8h-1.8v5.3H17V6.8zm-5 0h-1.8v5.3H12V6.8z"/></svg></span>';
+  const YT_ICON = '<span class="cv-src" role="img" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#FF0033"/><path d="M9.8 8.6v6.8l5.9-3.4z" fill="#fff"/></svg></span>';
+  const ROLE_COLORS = { owner: '#FFD600', moderator: '#5E84F1', member: '#2BA640' };   // YouTube's own colors for these names
+  const TWITCH_LAG = 3;   // seconds: roughly how far Twitch's low-latency stream runs behind real time
+  const live = { on: false, open: false, pushed: false, ws: null, retry: 0, timer: null, lostNote: false,
+    tw: [], other: [], flushI: 0,                      // chat waiting to be shown: Twitch lines, and everything else
+    src: null, vtok: 0, yt: null, ytId: null, ytAt: 0, ytPoll: 0, syncI: 0, lat: null,
+    ytFrame: null, ytState: '', ytT: 0 };
+  let lv = null;
+  const PKEY = 'cv-live-prefs', prefs = { source: 'youtube', ytChat: true };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PKEY) || '{}')); } catch (e) {}
+  const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} };
+  try {   // last known status, so the tab doesn't blink in on every page load
+    const s = JSON.parse(localStorage.getItem(LKEY) || 'null');
+    if (s && s.ch === cfg.liveChannel && Date.now() - s.at < 3 * 60 * 1000) live.on = !!s.on;
+  } catch (e) {}
+
+  const liveName = () => cfg.liveChannel === 'cohhcarnage' ? cfg.liveName : cfg.liveChannel;
+  const preview = (size) => 'https://static-cdn.jtvnw.net/previews-ttv/live_user_' + encodeURIComponent(cfg.liveChannel) + '-' + size + '.jpg';
+
+  // Twitch's channel preview image exists only while the channel is live; offline it redirects to a placeholder.
+  async function checkLive() {
+    const ch = cfg.liveChannel;
+    if (!ch) return;
+    try {
+      const res = await fetch(preview('80x45') + '?t=' + Date.now(), { redirect: 'manual', cache: 'no-store', credentials: 'omit' });
+      const on = res.type !== 'opaqueredirect' && res.ok;
+      try { localStorage.setItem(LKEY, JSON.stringify({ ch, on, at: Date.now() })); } catch (e) {}
+      if (on !== live.on) {
+        live.on = on;
+        if (!on && live.open) note('The stream has ended.');
+        addLiveTab();
+        renderLiveNow();
+      }
+    } catch (e) {}   // network trouble: keep what we had
+  }
+
+  function liveClick(e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // modifier-click: open the channel on twitch.tv instead
+    e.preventDefault();
+    openLive(false);
+  }
+
+  // Tab beside Games, shown only while the channel is live. No `target` attribute, so VodChat's tab handler ignores it.
+  function addLiveTab() {
+    const bar = document.getElementById('video_section_buttons');
+    if (!bar) return;
+    let a = bar.querySelector('#cv-live-tab');
+    if (!a) {
+      a = document.createElement('a');
+      a.id = 'cv-live-tab';
+      a.href = 'https://www.twitch.tv/' + encodeURIComponent(cfg.liveChannel);
+      a.title = 'Watch ' + liveName() + ' live, with chat';
+      a.innerHTML = DOT + ' Live';
+      a.addEventListener('click', liveClick);
+      bar.appendChild(a);
+    }
+    a.hidden = !live.on;
+  }
+
+  function renderLiveNow() {
+    const main = document.getElementById('main'), cur = document.getElementById('cv-livenow');
+    if (document.body.id !== 'home' || !main || !live.on) { if (cur) cur.remove(); return; }
+    if (cur) return;
+    const sec = el('section');
+    sec.id = 'cv-livenow';
+    sec.setAttribute('aria-label', 'Live now');
+    const a = el('a');
+    a.href = 'https://www.twitch.tv/' + encodeURIComponent(cfg.liveChannel);
+    const th = el('div', 'cv-ln-thumb'), img = el('img');
+    img.alt = '';
+    img.src = preview('440x248') + '?t=' + Math.floor(Date.now() / 60000);
+    th.append(img, el('span', 'cv-ln-badge', 'LIVE'));
+    const name = el('div', 'cv-ln-name');
+    name.innerHTML = DOT;
+    name.append(liveName() + ' is live');
+    const text = el('div');
+    text.append(name, el('div', 'cv-ln-line', 'Watch the stream here, with live chat'));
+    a.append(th, text);
+    a.addEventListener('click', liveClick);
+    sec.appendChild(a);
+    main.insertBefore(sec, document.getElementById('cv-continue') || main.querySelector('.row'));
+  }
+
+  function buildLive() {
+    lv = el('div');
+    lv.id = 'cv-live';
+    lv.hidden = true;
+    lv.setAttribute('role', 'dialog');
+    lv.setAttribute('aria-label', liveName() + ' live');
+    lv.innerHTML = '<div class="cv-lv-video"></div><div class="cv-lv-side"><div class="cv-lv-head">' +
+      '<div class="cv-lv-title">' + DOT + '<span class="cv-lv-name"></span></div><button type="button" class="cv-lv-back">' + BACK_SVG + '<span></span></button></div>' +
+      '<div class="cv-lv-bar"><span id="cv-lv-srcl">Video</span><div class="cv-seg" role="group" aria-labelledby="cv-lv-srcl">' +
+      '<button type="button" data-src="youtube">' + YT_ICON + 'YouTube</button><button type="button" data-src="twitch">' + TWITCH_ICON + 'Twitch</button></div>' +
+      '<label class="cv-lv-ytc"><input type="checkbox"> Add YouTube chat</label></div>' +
+      '<div class="cv-lv-status" aria-live="polite"></div>' +
+      '<div class="cv-lv-msgs" role="log" aria-label="Live chat"></div>' +
+      '<button type="button" class="cv-lv-more" hidden>More messages below</button></div>';
+    lv.querySelector('.cv-lv-name').textContent = liveName() + ' · Live chat';
+    const box = lv.querySelector('.cv-lv-msgs'), more = lv.querySelector('.cv-lv-more');
+    lv.querySelector('.cv-lv-back').addEventListener('click', () => closeLive(false));
+    lv.querySelectorAll('.cv-seg button').forEach((b) => b.addEventListener('click', () => {
+      prefs.source = b.dataset.src;
+      savePrefs();
+      if (prefs.source === 'twitch' ? live.src !== 'twitch' : live.src === 'twitch') startVideo();
+    }));
+    lv.querySelector('.cv-lv-ytc input').addEventListener('change', (e) => {
+      prefs.ytChat = e.target.checked;
+      savePrefs();
+      if (live.src === 'youtube') { if (prefs.ytChat) startYTChat(); else stopYTChat(); }
+      renderBar();
+    });
+    box.addEventListener('scroll', () => { if (atBottom(box)) more.hidden = true; });
+    more.addEventListener('click', () => { box.scrollTop = box.scrollHeight; more.hidden = true; });
+    document.body.appendChild(lv);
+  }
+
+  function openLive(fromHistory) {
+    if (live.open) return;
+    if (!lv) buildLive();
+    closeMenu(false);
+    const p = ytPlayer();
+    try { if (p) p.pauseVideo(); } catch (e) {}
+    lv.querySelector('.cv-lv-msgs').replaceChildren();
+    lv.querySelector('.cv-lv-more').hidden = true;
+    lv.querySelector('.cv-lv-back span').textContent = currentId() ? 'Back to video' : 'Back to VodChat';
+    lv.hidden = false;
+    live.open = true;
+    root.classList.add('cv-live-open');
+    measure();
+    if (!fromHistory && location.hash !== '#live') {   // so Back (or a swipe) leaves the live view
+      history.pushState(history.state, '', location.pathname + location.search + '#live');
+      live.pushed = true;
+    }
+    live.flushI = setInterval(flush, 150);
+    startVideo();
+    connectChat();
+    lv.querySelector('.cv-lv-back').focus();
+  }
+
+  function closeLive(fromHistory) {
+    if (!live.open) return;
+    live.open = false;
+    lv.hidden = true;
+    root.classList.remove('cv-live-open');
+    stopVideo();   // removing the player stops the stream
+    disconnectChat();
+    clearInterval(live.flushI);
+    live.tw.length = 0;
+    live.other.length = 0;
+    if (!fromHistory && location.hash === '#live') {
+      if (live.pushed) history.back();
+      else history.replaceState(history.state, '', location.pathname + location.search);
+    }
+    live.pushed = false;
+    const tab = document.getElementById('cv-live-tab');
+    if (tab && !tab.hidden && root.classList.contains('cv-on')) tab.focus();
+  }
+
+  window.addEventListener('popstate', () => { if (location.hash === '#live') openLive(true); else closeLive(true); });
+
+  // ----- Video: YouTube when he's live there (higher bitrate), otherwise Twitch -----
+  function startVideo() {
+    stopVideo();
+    if (prefs.source === 'youtube' && cfg.ytChannel) startYouTube();
+    else startTwitch('');
+  }
+
+  function stopVideo() {
+    live.vtok++;
+    clearInterval(live.ytPoll);
+    clearInterval(live.syncI);
+    if (live.yt) try { live.yt.destroy(); } catch (e) {}
+    live.yt = null;
+    live.ytId = null;
+    live.lat = null;
+    live.src = null;
+    stopYTChat();
+    if (lv) lv.querySelector('.cv-lv-video').replaceChildren();
+  }
+
+  function startTwitch(status) {
+    stopVideo();
+    live.src = 'twitch';
+    const f = document.createElement('iframe');
+    f.src = 'https://player.twitch.tv/?channel=' + encodeURIComponent(cfg.liveChannel) +
+      '&parent=' + encodeURIComponent(location.hostname) + '&autoplay=true&muted=false';
+    f.allow = 'autoplay; fullscreen; picture-in-picture';
+    f.allowFullscreen = true;
+    f.title = liveName() + ' live stream on Twitch';
+    lv.querySelector('.cv-lv-video').replaceChildren(f);
+    setStatus(status);
+    renderBar();
+  }
+
+  function loadYTApi() {
+    if (window.YT && typeof window.YT.Player === 'function') return Promise.resolve();
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const sc = document.createElement('script');
+      sc.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(sc);
+    }
+    return new Promise((ok, fail) => {
+      const t0 = Date.now(), iv = setInterval(() => {
+        if (window.YT && typeof window.YT.Player === 'function') { clearInterval(iv); ok(); }
+        else if (Date.now() - t0 > 10000) { clearInterval(iv); fail(); }
+      }, 100);
+    });
+  }
+
+  // The embed's "live_stream" video follows whatever the channel has live; it errors when nothing is.
+  async function startYouTube() {
+    live.src = 'pending';
+    const tok = live.vtok, holder = el('div');
+    lv.querySelector('.cv-lv-video').replaceChildren(holder);
+    setStatus('Looking for the stream on YouTube…');
+    renderBar();
+    try { await loadYTApi(); } catch (e) {
+      if (tok === live.vtok) startTwitch('Couldn’t reach YouTube, so this is the Twitch stream.');
+      return;
+    }
+    if (tok !== live.vtok || !live.open) return;
+    let done = false;
+    const fail = () => {
+      if (done || tok !== live.vtok) return;
+      done = true;
+      startTwitch('Not live on YouTube right now, so this is the Twitch stream.');
+    };
+    const check = () => {
+      if (done || tok !== live.vtok || !live.yt) return;
+      let d = null, st = -1;
+      try { d = live.yt.getVideoData(); st = live.yt.getPlayerState(); } catch (e) {}
+      if (d && d.video_id && d.video_id !== 'live_stream' && (d.isLive || st === 1)) { done = true; clearInterval(live.ytPoll); ytLive(d.video_id); }
+    };
+    live.yt = new YT.Player(holder, {
+      width: '100%', height: '100%', videoId: 'live_stream',
+      playerVars: { channel: cfg.ytChannel, autoplay: 1, playsinline: 1, rel: 0 },
+      events: {
+        onReady: (e) => { try { e.target.playVideo(); } catch (x) {} check(); },
+        onStateChange: (e) => {
+          check();
+          if (e.data === 0 && tok === live.vtok && live.src === 'youtube') {   // the YouTube broadcast ended
+            if (live.on) startTwitch('The YouTube stream ended, so this is the Twitch stream.');
+            else note('The stream has ended.');
+          }
+        },
+        onError: fail
+      }
+    });
+    try { live.yt.getIframe().title = liveName() + ' live stream on YouTube'; } catch (e) {}
+    const t0 = Date.now();
+    live.ytPoll = setInterval(() => { check(); if (!done && Date.now() - t0 > 12000) { clearInterval(live.ytPoll); fail(); } }, 500);
+  }
+
+  function ytLive(id) {
+    live.src = 'youtube';
+    live.ytId = id;
+    live.ytAt = Date.now();
+    captionsOff(live.yt);
+    setStatus('');
+    if (prefs.ytChat) startYTChat();
+    renderBar();
+    // How far behind real time the YouTube picture is: the frame on screen carries its wall-clock time.
+    live.syncI = setInterval(() => {
+      let t = 0;
+      try { t = live.yt.getMediaReferenceTime(); } catch (e) {}
+      const lag = t > 0 ? Date.now() / 1000 - t : NaN;
+      if (lag >= 0 && lag <= 120) live.lat = live.lat == null ? lag : live.lat + 0.3 * (lag - live.lat);
+      renderBar();
+    }, 1000);
+  }
+
+  // Seconds to hold each Twitch line so it shows with the YouTube frame it was typed against.
+  function twitchDelay() {
+    if (live.src === 'pending') return Infinity;   // don't know yet which stream will play
+    if (live.src !== 'youtube') return 0;
+    if (live.lat != null) return Math.max(0, live.lat - TWITCH_LAG);
+    return Date.now() - live.ytAt < 5000 ? Infinity : 0;   // first measurement is on its way
+  }
+
+  function setStatus(text) { if (lv) lv.querySelector('.cv-lv-status').textContent = text || ''; }
+
+  function renderBar() {
+    if (!lv) return;
+    const shown = live.src === 'pending' ? 'youtube' : live.src;
+    lv.querySelectorAll('.cv-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.src === shown)));
+    const ytc = lv.querySelector('.cv-lv-ytc');
+    ytc.hidden = shown !== 'youtube';
+    ytc.querySelector('input').checked = prefs.ytChat;
+    lv.classList.toggle('cv-merged', live.src === 'youtube' && prefs.ytChat);
+    if (live.src === 'youtube' && live.lat != null) {
+      const d = Math.round(twitchDelay());
+      setStatus(d >= 1 ? 'Twitch chat is held ' + d + 's to line up with the YouTube video.' : '');
+    }
+  }
+
+  // ----- YouTube chat: its own chat page in a hidden frame; ytchat.js (added by the app) reads it and posts lines here -----
+  function startYTChat() {
+    stopYTChat();
+    if (!live.ytId) return;
+    const f = el('iframe', 'cv-lv-ytchat');
+    f.src = 'https://www.youtube.com/live_chat?v=' + encodeURIComponent(live.ytId) + '&embed_domain=' + encodeURIComponent(location.hostname);
+    f.tabIndex = -1;
+    f.title = 'YouTube chat (read in the background)';
+    f.setAttribute('aria-hidden', 'true');
+    live.ytFrame = f;
+    live.ytState = 'connecting';
+    lv.querySelector('.cv-lv-side').appendChild(f);
+    live.ytT = setTimeout(() => {
+      if (live.ytFrame === f && live.ytState === 'connecting') note('YouTube chat didn’t connect. Twitch chat still works.');
+    }, 20000);
+  }
+
+  function stopYTChat() {
+    clearTimeout(live.ytT);
+    if (live.ytFrame) live.ytFrame.remove();
+    live.ytFrame = null;
+    live.ytState = '';
+  }
+
+  window.addEventListener('message', (e) => {
+    const f = live.ytFrame;
+    if (!f || e.source !== f.contentWindow || e.origin !== 'https://www.youtube.com') return;
+    const d = e.data && e.data.cvYT;
+    if (!d || typeof d !== 'object') return;
+    (Array.isArray(d.items) ? d.items : []).forEach((it) => {
+      if (!it || typeof it !== 'object') return;
+      if (it.status === 'connected') {
+        if (live.ytState !== 'connected') note('Connected to ' + liveName() + '’s YouTube chat');
+        live.ytState = 'connected';
+      } else if (it.id) queue(ytLine(it));
+    });
+    (Array.isArray(d.removed) ? d.removed : []).forEach((id) => removeLines((n) => n.dataset.id === 'yt:' + id));
+  });
+
+  const okImg = (u) => typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.)*(gstatic\.com|ggpht\.com|googleusercontent\.com|ytimg\.com)\//.test(u);
+
+  function stamp(d) {
+    return el('span', 'timestamp', [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':') + ' ');
+  }
+
+  // A YouTube line in the same markup as a Twitch one, with the YouTube mark in front.
+  function ytLine(it) {
+    const line = el('div', 'message cv-yt' + (it.kind === 'paid' || it.kind === 'member' ? ' cv-yt-' + it.kind : ''));
+    line.dataset.id = 'yt:' + it.id;
+    line.appendChild(stamp(new Date()));
+    line.insertAdjacentHTML('beforeend', YT_ICON);
+    const who = String(it.name || '').replace(/^@/, '');
+    const name = el('span', null, who);
+    name.style.color = ROLE_COLORS[it.role] || nameColor('yt:' + who);
+    const body = el('span');
+    if (it.amount) body.appendChild(el('span', 'cv-yt-amt', String(it.amount)));
+    (Array.isArray(it.parts) ? it.parts : []).forEach((p) => {
+      if (!p) return;
+      if (typeof p.t === 'string') body.append(p.t);
+      else if (okImg(p.e)) {
+        const img = el('img');
+        img.src = p.e;
+        img.alt = img.title = String(p.alt || '');
+        body.appendChild(img);
+      } else if (p.alt) body.append(String(p.alt));
+    });
+    line.append(name, el('span', null, ': '), body);
+    return line;
+  }
+
+  // Twitch chat, read-only and anonymous (no login): the same IRC data VodChat stores for its replay.
+  function connectChat() {
+    disconnectChat();
+    const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+    live.ws = ws;
+    ws.onopen = () => {
+      ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+      ws.send('PASS SCHMOOPIIE');
+      ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000)));
+      ws.send('JOIN #' + cfg.liveChannel.toLowerCase());
+    };
+    ws.onmessage = (e) => String(e.data).split('\r\n').forEach((line) => { if (line) ircLine(ws, line); });
+    ws.onclose = () => {
+      if (live.ws !== ws) return;
+      live.ws = null;
+      if (!live.open) return;
+      if (!live.lostNote) { live.lostNote = true; note('Chat disconnected. Reconnecting…'); }
+      live.timer = setTimeout(connectChat, Math.min(30000, 1000 * Math.pow(2, live.retry++)));
+    };
+  }
+
+  function disconnectChat() {
+    clearTimeout(live.timer);
+    const ws = live.ws;
+    live.ws = null;
+    if (ws) try { ws.close(); } catch (e) {}
+  }
+
+  const unescapeTag = (v) => v.replace(/\\(.)/g, (_, c) => ({ s: ' ', ':': ';', '\\': '\\', r: '\r', n: '\n' })[c] || c);
+
+  function parseIrc(line) {
+    const m = { tags: {}, prefix: '', command: '', params: [] };
+    if (line[0] === '@') {
+      const sp = line.indexOf(' ');
+      line.slice(1, sp).split(';').forEach((kv) => {
+        const eq = kv.indexOf('=');
+        if (eq > 0) m.tags[kv.slice(0, eq)] = unescapeTag(kv.slice(eq + 1));
+      });
+      line = line.slice(sp + 1);
+    }
+    if (line[0] === ':') {
+      const sp = line.indexOf(' ');
+      m.prefix = line.slice(1, sp);
+      line = line.slice(sp + 1);
+    }
+    const t = line.indexOf(' :');
+    const trailing = t >= 0 ? line.slice(t + 2) : null;
+    m.params = (t >= 0 ? line.slice(0, t) : line).split(' ').filter(Boolean);
+    m.command = m.params.shift() || '';
+    if (trailing !== null) m.params.push(trailing);
+    return m;
+  }
+
+  function ircLine(ws, raw) {
+    const m = parseIrc(raw);
+    switch (m.command) {
+      case 'PING': ws.send('PONG :' + (m.params[0] || 'tmi.twitch.tv')); break;
+      case 'RECONNECT': try { ws.close(); } catch (e) {} break;
+      case 'ROOMSTATE':
+        if (live.retry || live.lostNote || !lv.querySelector('.cv-lv-note')) note('Connected to ' + liveName() + '’s chat');
+        live.retry = 0; live.lostNote = false;
+        break;
+      case 'PRIVMSG': queue(chatLine(m, m.params[1] || ''), true); break;
+      case 'USERNOTICE': if (m.params[1]) queue(chatLine(m, m.params[1]), true); break;   // the message someone added to a sub/resub
+      case 'CLEARMSG': removeLines((n) => n.dataset.id === m.tags['target-msg-id']); break;
+      case 'CLEARCHAT':
+        if (m.tags['target-user-id']) removeLines((n) => n.dataset.uid === m.tags['target-user-id']);
+        else { removeLines(() => true); note('Chat was cleared by a moderator.'); }
+        break;
+    }
+  }
+
+  function nameColor(login) {
+    let h = 0;
+    for (const c of login) h = (h * 31 + c.charCodeAt(0)) | 0;
+    return NAME_COLORS[Math.abs(h) % NAME_COLORS.length];
+  }
+
+  // Same markup as VodChat's replay: div.message > timestamp, colored name, ": ", text with Twitch emote images.
+  function chatLine(m, text) {
+    const tg = m.tags, line = el('div', 'message');
+    if (tg.id) line.dataset.id = tg.id;
+    if (tg['user-id']) line.dataset.uid = tg['user-id'];
+    line.appendChild(stamp(new Date(+tg['tmi-sent-ts'] || Date.now())));
+    line.insertAdjacentHTML('beforeend', TWITCH_ICON);   // shown only while YouTube chat is mixed in
+    const login = tg.login || m.prefix.split('!')[0] || '';   // USERNOTICE comes from tmi.twitch.tv, with the sender in `login`
+    const name = el('span', null, tg['display-name'] || login);
+    name.style.color = tg.color || nameColor(login);
+    const act = text.match(/^\u0001ACTION (.*)\u0001$/);   // "/me" messages
+    if (act) text = act[1];
+    const body = el('span', act ? 'cv-me' : null);
+    if (act) body.style.color = name.style.color;
+    // Emote positions count Unicode characters, not UTF-16 units, so split with Array.from.
+    const chars = Array.from(text), marks = [];
+    (tg.emotes || '').split('/').forEach((part) => {
+      const [id, ranges] = part.split(':');
+      if (id && ranges) ranges.split(',').forEach((r) => { const [a, b] = r.split('-').map(Number); if (b >= a) marks.push([a, b, id]); });
+    });
+    marks.sort((x, y) => x[0] - y[0]);
+    let pos = 0;
+    for (const [a, b, id] of marks) {
+      if (a < pos) continue;
+      if (a > pos) body.append(chars.slice(pos, a).join(''));
+      const word = chars.slice(a, b + 1).join(''), img = el('img');
+      img.src = 'https://static-cdn.jtvnw.net/emoticons/v2/' + encodeURIComponent(id) + '/default/dark/2.0';
+      img.alt = word;
+      img.title = word;
+      body.appendChild(img);
+      pos = b + 1;
+    }
+    if (pos < chars.length) body.append(chars.slice(pos).join(''));
+    line.append(name, el('span', null, act ? ' ' : ': '), body);
+    return line;
+  }
+
+  function note(text) { if (lv) queue(el('div', 'message cv-lv-note', text)); }
+
+  const atBottom = (box) => box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+
+  // Busy chat arrives many lines a second: add them in batches. Twitch lines can be held back (twitchDelay)
+  // so they match a YouTube picture that runs further behind; YouTube lines and notes already match it.
+  function queue(line, twitch) {
+    const q = twitch ? live.tw : live.other;
+    q.push({ line, at: Date.now() });
+    const cap = twitch ? 3000 : 400;
+    if (q.length > cap) q.splice(0, q.length - cap);
+  }
+
+  function flush() {
+    if (!lv || !live.open) return;
+    const now = Date.now(), hold = twitchDelay() * 1000, out = [];
+    let i = 0, j = 0;
+    const tw = live.tw, ot = live.other;
+    while (true) {   // merge the two queues in the order the lines are due
+      const a = i < tw.length && tw[i].at + hold <= now ? tw[i].at + hold : Infinity;
+      const b = j < ot.length ? ot[j].at : Infinity;
+      if (a === Infinity && b === Infinity) break;
+      if (a <= b) out.push(tw[i++].line); else out.push(ot[j++].line);
+    }
+    tw.splice(0, i);
+    ot.splice(0, j);
+    if (!out.length) return;
+    const box = lv.querySelector('.cv-lv-msgs'), stick = atBottom(box);
+    box.append(...out);
+    const max = stick ? 300 : 1000;   // keep more while you're scrolled up reading
+    while (box.childElementCount > max) box.firstElementChild.remove();
+    if (stick) box.scrollTop = box.scrollHeight;
+    else lv.querySelector('.cv-lv-more').hidden = false;
+  }
+
+  function removeLines(test) {
+    if (!lv) return;
+    live.tw = live.tw.filter((x) => !test(x.line));
+    live.other = live.other.filter((x) => !test(x.line));
+    lv.querySelectorAll('.cv-lv-msgs .message:not(.cv-lv-note)').forEach((n) => { if (test(n)) n.remove(); });
+  }
+
   // ---------- main loop ----------
   function apply() {
     const ok = cfg.enabled && !!state.player && !!state.side;
@@ -791,6 +1390,8 @@ html.cv-on.cv-strip #cv-strip {
       state.pane = pane;
     }
     addGamesButton();
+    addLiveTab();
+    renderLiveNow();
     renderContinue();
     const parts = collectParts();
     const sig = parts.map((p) => p.id).join(',') + '|' + currentId();
@@ -811,10 +1412,19 @@ html.cv-on.cv-strip #cv-strip {
   window.addEventListener('resize', measure);
   scan();
   if (currentId()) { watchTick(); setInterval(watchTick, 1000); }
+  checkLive();
+  setInterval(() => { if (!document.hidden) checkLive(); }, 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkLive(); });
+  if (location.hash === '#live') openLive(true);
 
   // ---------- API for the native app ----------
   window.__cv = {
-    configure(c) { Object.assign(cfg, c || {}); scan(); },
+    configure(c) {
+      const ch = cfg.liveChannel;
+      Object.assign(cfg, c || {});
+      if (cfg.liveChannel !== ch) { live.on = false; checkLive(); }
+      scan();
+    },
     go(delta) {
       const idx = state.parts.findIndex((p) => p.id === currentId());
       const target = idx >= 0 ? state.parts[idx + delta] : null;

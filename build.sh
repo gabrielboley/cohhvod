@@ -19,6 +19,7 @@ done
 lipo -create "$TMP/CohhVOD-arm64" "$TMP/CohhVOD-x86_64" -output "$APP/Contents/MacOS/CohhVOD"
 
 cp layout.js "$APP/Contents/Resources/layout.js"
+cp ytchat.js "$APP/Contents/Resources/ytchat.js"
 [ -f AppIcon.icns ] || swift icon.swift
 cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
