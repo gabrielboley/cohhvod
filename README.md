@@ -4,6 +4,16 @@ A tiny native macOS app that wraps [vodchat.cohhilition.com](https://vodchat.coh
 
 Unofficial fan project, not affiliated with the site or its creators.
 
+## Features
+
+- **Theater layout:** full-height video with chat beside it, and a playlist strip under the chat that shows how long the playlist is.
+- **Continue watching:** the home page picks up where you left off in each game. A **Games** menu in the player jumps between the games you're watching, with the full catalog at the end.
+- **Watch live:** while CohhCarnage is live, a **Live** tab appears next to Games, and a banner shows on the home page. The stream plays from YouTube when he's live there, for the sharper picture, and from Twitch otherwise. You can switch between them above the chat.
+- **Twitch and YouTube chat together:** live chat looks like VodChat's replay chat, with a Twitch or YouTube mark on each line. Twitch chat is held back a few seconds so it lines up with the YouTube video. YouTube chat can be turned off.
+- **Remembers your Twitch login:** the login you use on VodChat is saved in your Keychain and filled in next time.
+
+YouTube chat is read from YouTube's own chat page, so a change on YouTube's side can stop it until the app is updated. The video and Twitch chat keep working.
+
 ## Download
 
 **[⬇ Download CohhVOD.zip](https://github.com/gabrielboley/cohhvod/releases/latest/download/CohhVOD.zip)** (macOS 12+, Apple Silicon and Intel)
