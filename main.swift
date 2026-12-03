@@ -2,6 +2,7 @@
 // Build with ./build.sh (needs only the Xcode Command Line Tools).
 
 import Cocoa
+import Security
 import WebKit
 
 let appName = "CohhVOD"
@@ -66,12 +67,176 @@ func cssInjectionJS(_ css: String) -> String {
     """
 }
 
+// MARK: - Twitch password
+// Twitch's login cookies last 7 days and are only renewed by visiting twitch.tv, which the app never does
+// between logins, so about once a week VodChat sends you to the Twitch login form. Like a browser, the app
+// offers to remember the username and password (in your login Keychain) and fills the form in next time.
+
+let loginWorld = WKContentWorld.world(name: "cohhvod-login")   // page scripts can't see this world's message handler
+
+enum TwitchKeychain {
+    static let service = "local.cohhvod.twitch-login"
+
+    static func load() -> (user: String, pass: String)? {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                    kSecAttrService as String: service,
+                                    kSecReturnAttributes as String: true,
+                                    kSecReturnData as String: true,
+                                    kSecMatchLimit as String: kSecMatchLimitOne]
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess,
+              let item = out as? [String: Any],
+              let user = item[kSecAttrAccount as String] as? String,
+              let data = item[kSecValueData as String] as? Data,
+              let pass = String(data: data, encoding: .utf8) else { return nil }
+        return (user, pass)
+    }
+
+    @discardableResult
+    static func save(user: String, pass: String) -> Bool {
+        delete()
+        let item: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                   kSecAttrService as String: service,
+                                   kSecAttrAccount as String: user,
+                                   kSecAttrLabel as String: "CohhVOD: Twitch login",
+                                   kSecValueData as String: Data(pass.utf8)]
+        return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
+    }
+
+    static func delete() {
+        SecItemDelete([kSecClass as String: kSecClassGenericPassword,
+                       kSecAttrService as String: service] as CFDictionary)
+    }
+}
+
+// Runs in its own content world on twitch.tv pages: fills the login form and reports what you submit.
+// Twitch asks for the username and the password on separate steps, so each field is handled on its own.
+let twitchLoginJS = """
+(function () {
+  if (!/(^|\\.)twitch\\.tv$/.test(location.hostname) || window.__cvLogin) return;
+  window.__cvLogin = true;
+  const post = (m) => window.webkit.messageHandlers.cvLogin.postMessage(m);
+  const userField = () => document.querySelector('#login-username, input[autocomplete~="username"], input[name="username"]');
+  const passField = () => document.querySelector('input[type="password"]');
+  // Setting .value from this world skips React's value tracker, so the input event counts as a change.
+  function setValue(input, v) {
+    input.value = v;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function focusSubmit(input) {
+    const scope = input.form || input.closest('form') || document;
+    const btn = scope.querySelector('button[type="submit"]');
+    if (btn) btn.focus();   // Return continues / logs in
+  }
+  let seenUser = null, seenPass = null;
+  function fill() {
+    const u = userField(), p = passField();
+    if (u && u !== seenUser) {
+      seenUser = u;
+      if (!u.value) post({ type: 'get' }).then((c) => {
+        if (!c || u.value) return;
+        setValue(u, c.user);
+        if (!passField()) focusSubmit(u);
+      }).catch(() => {});
+    }
+    if (p && p !== seenPass) {
+      seenPass = p;
+      if (!p.value) setTimeout(() => {   // let the username fill land first when both are on the page
+        post({ type: 'get', user: u ? u.value : '' }).then((c) => {
+          if (!c || !c.pass || p.value) return;
+          setValue(p, c.pass);
+          focusSubmit(p);
+        }).catch(() => {});
+      }, 50);
+    }
+  }
+  function report() {
+    const u = userField(), p = passField();
+    const user = u && u.value ? u.value : '', pass = p && p.value ? p.value : '';
+    if (user || pass) post({ type: 'submitted', user: user, pass: pass }).catch(() => {});
+  }
+  document.addEventListener('submit', report, true);
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('button[type="submit"]')) report(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches && e.target.matches('input')) report(); }, true);
+  new MutationObserver(fill).observe(document.documentElement, { childList: true, subtree: true });
+  fill();
+})();
+"""
+
+final class TwitchLoginHandler: NSObject, WKScriptMessageHandlerWithReply {
+    weak var window: NSWindow?
+    private var typedUser: String?                                   // from the username step
+    private var submitted: (user: String, pass: String, at: Date)?   // from the password step
+    private var asking = false
+    private let neverKey = "twitchPasswordNever"
+
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        // Only Twitch's own pages, over https, in a top-level frame, get or report the password.
+        let origin = message.frameInfo.securityOrigin
+        guard message.frameInfo.isMainFrame, origin.protocol == "https",
+              hostMatches(URL(string: "https://\(origin.host)/"), loginDomains),
+              let body = message.body as? [String: Any], let type = body["type"] as? String else {
+            replyHandler(nil, nil); return
+        }
+        let user = (body["user"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+        switch type {
+        case "get":
+            guard let c = TwitchKeychain.load() else { replyHandler(nil, nil); return }
+            // Fill the password only for the saved account: the one on the page, or the one typed a step earlier.
+            let shown = user.isEmpty ? (typedUser ?? "") : user
+            let sameUser = shown.isEmpty || shown.caseInsensitiveCompare(c.user) == .orderedSame
+            replyHandler(["user": c.user, "pass": sameUser ? c.pass : ""], nil)
+        case "submitted":
+            if !user.isEmpty { typedUser = user }
+            if let pass = body["pass"] as? String, !pass.isEmpty, let u = user.isEmpty ? typedUser : user {
+                submitted = (u, pass, Date())
+            }
+            replyHandler(nil, nil)
+        default:
+            replyHandler(nil, nil)
+        }
+    }
+
+    // Twitch sent you back to VodChat with ?code=: the login worked, so the submitted password was right.
+    func loginSucceeded() {
+        defer { submitted = nil; typedUser = nil }
+        guard let s = submitted, Date().timeIntervalSince(s.at) < 15 * 60 else { return }
+        let saved = TwitchKeychain.load()
+        if saved?.user == s.user && saved?.pass == s.pass { return }
+        if UserDefaults.standard.bool(forKey: neverKey) || asking { return }
+
+        let alert = NSAlert()
+        alert.messageText = saved == nil ? "Save your Twitch password?" : "Update your saved Twitch password?"
+        alert.informativeText = "CohhVOD keeps it in your Mac's Keychain and fills in the Twitch login form for \(s.user) when VodChat asks you to log in again."
+        alert.addButton(withTitle: saved == nil ? "Save Password" : "Update Password")
+        alert.addButton(withTitle: "Not Now")
+        alert.addButton(withTitle: "Never")
+        let done: (NSApplication.ModalResponse) -> Void = { [weak self] r in
+            guard let self = self else { return }
+            self.asking = false
+            if r == .alertFirstButtonReturn { TwitchKeychain.save(user: s.user, pass: s.pass) }
+            else if r == .alertThirdButtonReturn { UserDefaults.standard.set(true, forKey: self.neverKey) }
+        }
+        asking = true
+        if let w = window, w.isVisible { alert.beginSheetModal(for: w, completionHandler: done) }
+        else { done(alert.runModal()) }
+    }
+
+    func forget() {
+        TwitchKeychain.delete()
+        UserDefaults.standard.removeObject(forKey: neverKey)   // ask again next login
+    }
+}
+
 // MARK: - App
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKHTTPCookieStoreObserver {
     var window: NSWindow!
     var webView: WKWebView!
     var popups: [NSWindow] = []
+    let twitchLogin = TwitchLoginHandler()
     var floatItem: NSMenuItem!
     var titleObservation: NSKeyValueObservation?
     var urlObservation: NSKeyValueObservation?
@@ -92,6 +257,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
         if #available(macOS 12.3, *) { config.preferences.isElementFullscreenEnabled = true }
         installCSS(on: config.userContentController)
+        config.userContentController.addScriptMessageHandler(twitchLogin, contentWorld: loginWorld, name: "cvLogin")
         config.websiteDataStore.httpCookieStore.add(self)
 
         webView = WKWebView(frame: .zero, configuration: config)
@@ -112,6 +278,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.collectionBehavior.insert(.fullScreenPrimary)
         window.center()
         window.setFrameAutosaveName("MainWindow")             // remembers size/position
+        twitchLogin.window = window
         if defaults.bool(forKey: "floatOnTop") {
             window.level = .floating
             floatItem.state = .on
@@ -159,6 +326,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
         let appMenu = submenu(appName)
         appMenu.addItem(withTitle: "About \(appName)", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(.separator())
+        appMenu.addItem(item("Forget Saved Twitch Password", #selector(forgetTwitchPassword), ""))
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Hide \(appName)", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthers = appMenu.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -241,6 +410,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     @objc func zoomOut() { setZoom(webView.pageZoom - 0.1) }
     @objc func zoomReset() { setZoom(1.0) }
 
+    @objc func forgetTwitchPassword() {
+        twitchLogin.forget()
+        let alert = NSAlert()
+        alert.messageText = "Saved Twitch password removed"
+        alert.informativeText = "CohhVOD will offer to save it again the next time you log in."
+        alert.beginSheetModal(for: window, completionHandler: nil)
+    }
+
     @objc func toggleFloat(_ sender: NSMenuItem) {
         let on = window.level != .floating
         window.level = on ? .floating : .normal
@@ -255,6 +432,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         }
         ucc.addUserScript(WKUserScript(source: cssInjectionJS(loadCustomCSS()),
                                        injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        ucc.addUserScript(WKUserScript(source: twitchLoginJS, injectionTime: .atDocumentEnd,
+                                       forMainFrameOnly: true, in: loginWorld))
     }
 
     @objc func reloadCSS() {
@@ -272,6 +451,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if let url = action.request.url, hostMatches(url, ["cohhilition.com"]), url.path.hasPrefix("/login"),
+           URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains(where: { $0.name == "code" }) == true {
+            DispatchQueue.main.async { self.twitchLogin.loginSucceeded() }
+        }
         // Links that leave VodChat / Twitch login (merch, Discord, YouTube pages…) open in your browser.
         if webView === self.webView,
            action.navigationType == .linkActivated,
@@ -324,6 +507,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             let popup = WKWebView(frame: .zero, configuration: configuration)
             popup.customUserAgent = safariUA
             popup.uiDelegate = self
+            popup.navigationDelegate = self   // sees the ?code= return if the login finishes here
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 740),
                              styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
             w.isReleasedWhenClosed = false
