@@ -196,6 +196,7 @@ html.cv-on.cv-strip #cv-strip {
 #cv-strip .cv-kicker { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #A1A1AA;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #cv-strip .cv-now { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cv-strip .cv-left { font-weight: 400; color: #A1A1AA; }
 #cv-strip .cv-arrows { display: flex; gap: 8px; flex: none; }
 #cv-strip button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #2E2E33; background: #18181B;
   color: #E4E4E7; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
@@ -337,6 +338,7 @@ html.cv-on.cv-strip #cv-strip {
     const partBit = bits.find((b) => /^Part\s*\d+/i.test(b));
     strip.querySelector('.cv-kicker').textContent = 'Playlist · ' + bits.filter((b) => b !== partBit).join(' · ');
     strip.querySelector('.cv-now').textContent = partBit ? 'You’re on ' + partBit : pageTitle;
+    if (partBit) showCount(partBit);
 
     row.textContent = '';
     parts.forEach((p, i) => {
@@ -361,6 +363,24 @@ html.cv-on.cv-strip #cv-strip {
       a.append(thumb, label, note);
       row.appendChild(a);
     });
+  }
+
+  // "of 127 · 31 more": the strip only sees nearby parts, so the count comes from the playlist page's full list.
+  function showCount(partBit) {
+    const pl = playlistId(), cur = currentId();
+    if (!pl || !cur) return;
+    const put = (c) => {
+      const i = c ? c.parts.findIndex((p) => p[0] === cur) : -1;
+      if (i < 0 || currentId() !== cur) return;
+      const total = c.parts.length, pos = i + 1, left = total - pos;
+      const now = strip.querySelector('.cv-now');
+      const n = (partBit.match(/\d+/) || [])[0];
+      now.textContent = 'You’re on ' + partBit + (String(pos) === n ? ' of ' + total : ' · ' + pos + ' of ' + total);
+      now.appendChild(el('span', 'cv-left', left ? ' · ' + left + ' more' : ' · newest part'));
+    };
+    const c = plCache(pl);
+    if (c && c.parts.some((p) => p[0] === cur)) put(c);
+    else loadParts(pl, cur).then(put);
   }
 
   // Runs after layout so the strip is visible and has a width; shows the previous part, then the current one.
